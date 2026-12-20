@@ -63,7 +63,27 @@ Updated by the implementation agent. Read this first to resume.
 | `flutter test --no-pub` (whole suite) | 700 passed, 2 skipped, 0 failed |
 | Focused rerun after the last changes (integrations + settings page) | 24/24 passed |
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
-| Android debug build | not run (no device; Gradle is slow on this phone) |
+| Android debug build | attempted twice; blocked by the sandbox toolchain, see below |
+
+### Android build attempts
+
+Both attempts ran in the delivery clone with `ANDROID_HOME=/root/android-sdk`,
+the SDK's `aapt2` routed through the qemu wrapper, and `zipalign` wrapped for
+arm64.
+
+1. `flutter build apk --debug` failed after 29m57s:
+   `Your project's Gradle version (8.12.0) is lower than Flutter's minimum
+   supported version of 9.3.1.`
+   The project pins Gradle 8.12 for its CI's Flutter 3.41.9.
+2. `flutter build apk --debug --android-skip-build-dependency-validation`
+   failed after 6m26s at `android/build.gradle.kts:33` with
+   `'com.android.build.api.dsl.ApplicationDefaultConfig
+   com.android.build.api.dsl.ApplicationExtension.getDefaultConfig()'`,
+   the AGP DSL mismatch that the bypass exposes.
+
+No native Android code was changed by this branch, so this is an environment
+limit, not a regression. A build with the project's pinned Flutter 3.41.9 is
+still the open verification step.
 
 ## Next milestone
 
@@ -81,8 +101,10 @@ Updated by the implementation agent. Read this first to resume.
   unverified area is a real Android debug build and device-level blocking.
 - Sandbox CI difference: local Flutter 3.50.3 needed a one-line cupertino
   import in `app_navigator.dart`; the project's CI uses 3.41.9.
-- Android release signing, device-owner provisioning and real-device blocking
-  behavior cannot be verified here.
+- The Android debug build could not be verified in this sandbox: its Flutter
+  3.50.3 expects Gradle 9.3.1 and a newer AGP DSL, while the project pins
+  Gradle 8.12 for Flutter 3.41.9. Release signing and device-level blocking
+  behavior also cannot be verified here.
 - Network sources stay opt-in and off by default; the fork keeps Streak's
   no-internet permission unless a later slice explicitly adds it.
 - The integration ledger travels in Streak backups, but a data-folder move
