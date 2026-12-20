@@ -261,4 +261,16 @@ void main() {
       EventStatus.pending,
     );
   });
+
+  test('the ledger survives an export and import', () async {
+    await IntegrationStore.saveEvent(StoredEvent(event: _event('kept')));
+    final entries = IntegrationStore.exportEntries();
+
+    await IntegrationStore.clear();
+    expect(IntegrationStore.storedEvents(), isEmpty);
+
+    await IntegrationStore.importEntries(entries);
+    expect(IntegrationStore.storedEvents(), hasLength(1));
+    expect(IntegrationStore.storedEvents().single.key, 'gymmane:kept');
+  });
 }
