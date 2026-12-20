@@ -74,6 +74,11 @@ unsupported platforms, keep the timer and log distractions without blocking.
 | GitHub | Public events | JSON from the REST events API | Optional HTTPS | Event id | API only exposes 300 events / 30 days; never call that complete history |
 | Manual | Anything the person enters | JSON/CSV | None | Content hash + day | Full control |
 
+Observed while checking from this sandbox: Chess.com's PubAPI answered with a
+Cloudflare challenge instead of JSON, so a fetch must detect non-JSON and fall
+back to a manual file import rather than pretending it worked. GitHub's events
+endpoint answered normally and returned the expected event objects.
+
 ## Storage and idempotency
 
 - New, separate Hive box `integrations`; the habit box is untouched.

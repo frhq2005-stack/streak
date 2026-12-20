@@ -6,14 +6,14 @@ Updated by the implementation agent. Read this first to resume.
 
 - Base: `InlitX/streak` main at `77ce29413bf8b9d0d65eb83ffd08acb8d642fa01`
   (version 2.13.0+24), GPL-3.0 with the Section 7 attribution term.
-- Branch: local `vibe/integrations-gymmane` in the sandbox clone.
-- Delivered: no. The target repository was still the literal placeholder
-  `<TARGET_REPO>`, and no fork of `InlitX/streak` exists under the
-  authenticated account. A fork must be created by the person; this agent is
-  not allowed to create one.
+- Target: `frhq2005-stack/streak` (the person's fork, created on request).
+- Branch: `vibe/integrations-gymmane`, pushed to the fork.
+- Draft PR: https://github.com/frhq2005-stack/streak/pull/1
+- Local clone: `/workspace/github__frhq2005-stack__streak` for delivery;
+  the implementation clone is `/tmp/opencode/research/streak`.
 - Sandbox toolchain: Flutter 3.50.3 (the project's CI pins 3.41.9), Dart
-  3.14.3, JDK 21, Android SDK 36/37 present. The sandbox host is arm64, so the
-  SDK was run with the arm64 Dart SDK and arm64 Flutter engine artifacts.
+  3.14.3, JDK 21, Android SDK 36/37 present. The host is arm64, so the SDK was
+  run with the arm64 Dart SDK and arm64 Flutter engine artifacts.
 
 ## Completed milestones
 
@@ -60,9 +60,10 @@ Updated by the implementation agent. Read this first to resume.
 | Pure Dart logic tests (scratch package using the same source files) | 10/10 passed |
 | `flutter test --no-pub test/integration_event_test.dart test/integration_gymmane_import_test.dart test/integration_reconcile_test.dart` | 18/18 passed |
 | `flutter test --no-pub test/integrations_page_test.dart` | 1/1 passed |
-| `flutter test --no-pub` (whole suite) | running / see the latest run |
-| `dart analyze` on the changed files | no errors in the new code; only the project-wide Flutter 3.50 material deprecation infos |
-| Android debug build | not yet run |
+| `flutter test --no-pub` (whole suite) | 700 passed, 2 skipped, 0 failed |
+| Focused rerun after the last changes (integrations + settings page) | 24/24 passed |
+| `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
+| Android debug build | not run (no device; Gradle is slow on this phone) |
 
 ## Next milestone
 
@@ -76,11 +77,13 @@ Updated by the implementation agent. Read this first to resume.
 
 ## Blockers and assumptions
 
-- Target repository missing (`<TARGET_REPO>` placeholder); cannot push or open
-  the draft PR until the person creates the fork and gives `owner/repo`.
+- No delivery blocker: the fork exists and the draft PR is open. The only
+  unverified area is a real Android debug build and device-level blocking.
 - Sandbox CI difference: local Flutter 3.50.3 needed a one-line cupertino
   import in `app_navigator.dart`; the project's CI uses 3.41.9.
 - Android release signing, device-owner provisioning and real-device blocking
   behavior cannot be verified here.
 - Network sources stay opt-in and off by default; the fork keeps Streak's
   no-internet permission unless a later slice explicitly adds it.
+- The integration ledger travels in Streak backups, but a data-folder move
+  (`DataLocation`) was not extended to the new Hive box.
