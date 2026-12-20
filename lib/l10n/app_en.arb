@@ -2014,5 +2014,87 @@
   "todo_days_left": "{count, plural, =1{1 day left} other{{count} days left}}",
   "@todo_days_left": {
     "placeholders": { "count": { "type": "int" } }
-  }
+  },
+  "integrations": "Integrations",
+  "integrations_sub": "Bring in activity from other apps, offline",
+  "about_based_on": "Based on Streak by InlitX",
+  "integration_recent": "Recent imports",
+  "integration_gymmane_sub": "Import your GymMane workout export and count it towards a habit.",
+  "integration_link_habit": "Link a habit",
+  "integration_linked_to": "{habit} · {rule}",
+  "@integration_linked_to": {
+    "placeholders": {
+      "habit": { "type": "String" },
+      "rule": { "type": "String" }
+    }
+  },
+  "integration_missing_habit": "Missing habit",
+  "integration_import_gymmane": "Import workouts",
+  "integration_offline_note": "CSV or ZIP. Everything stays on this device.",
+  "integration_pick_file": "Select a GymMane export",
+  "integration_could_not_read": "That file could not be read.",
+  "integration_import_done": "{added} added, {duplicates} already known, {applied} counted to habits",
+  "@integration_import_done": {
+    "placeholders": {
+      "added": { "type": "int" },
+      "duplicates": { "type": "int" },
+      "applied": { "type": "int" }
+    }
+  },
+  "integration_reconciled": "{applied} counted, {skipped} skipped",
+  "@integration_reconciled": {
+    "placeholders": {
+      "applied": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  },
+  "integration_rule_complete": "Complete the day",
+  "integration_rule_amount": "Add an amount",
+  "integration_rule_history": "Keep history only",
+  "integration_metric": "What to add",
+  "integration_metric_sets": "Sets",
+  "integration_metric_volume": "Weight lifted",
+  "integration_metric_minutes": "Minutes",
+  "integration_link_title": "Link GymMane to a habit",
+  "integration_habit": "Habit",
+  "integration_what_counts": "What counts",
+  "integration_remove_link": "Remove link",
+  "integration_event_sets": "{sets} sets",
+  "@integration_event_sets": {
+    "placeholders": { "sets": { "type": "String" } }
+  },
+  "integration_event_volume": "{volume} kg",
+  "@integration_event_volume": {
+    "placeholders": { "volume": { "type": "String" } }
+  },
+  "integration_event_minutes": "{minutes} min",
+  "@integration_event_minutes": {
+    "placeholders": { "minutes": { "type": "String" } }
+  },
+  "integration_status_pending": "Waiting for a habit",
+  "integration_status_applied": "Counted",
+  "integration_status_skipped": "Skipped",
+  "integration_no_events": "No imports yet. Your GymMane workouts will appear here.",
+  "integration_reason_habit_missing": "the linked habit is gone",
+  "integration_reason_future": "the day is still ahead",
+  "integration_reason_avoid": "avoid habits cannot be completed this way",
+  "integration_reason_paused": "the habit was paused that day",
+  "integration_reason_already_logged": "you had already logged that day",
+  "integration_reason_cleared": "you cleared that day, so it was left alone",
+  "integration_reason_edited": "you edited that day, so it was left alone",
+  "integration_reason_nothing": "nothing to add",
+  "integration_reason_not_counted": "the habit did not accept it",
+  "integration_issue_bad_date": "Row {row}: could not read the date \"{value}\"",
+  "@integration_issue_bad_date": {
+    "placeholders": {
+      "row": { "type": "int" },
+      "value": { "type": "String" }
+    }
+  },
+  "integration_issue_empty": "That file is empty.",
+  "integration_issue_zip": "That ZIP could not be opened.",
+  "integration_issue_zip_empty": "That ZIP has no workout CSV. In GymMane use Export workouts (CSV).",
+  "integration_issue_encoding": "That file is not UTF-8 text.",
+  "integration_issue_not_csv": "That does not look like a GymMane workout export.",
+  "integration_issue_no_workouts": "No workouts were found in that export."
 }

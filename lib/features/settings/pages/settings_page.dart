@@ -20,6 +20,7 @@ import 'package:streak/features/settings/pages/about_page.dart';
 import 'package:streak/features/settings/pages/app_style_page.dart';
 import 'package:streak/features/settings/pages/archived_habits_page.dart';
 import 'package:streak/features/settings/pages/express_settings_page.dart';
+import 'package:streak/features/integrations/pages/integrations_page.dart';
 import 'package:streak/features/settings/pages/minimal_settings_page.dart';
 import 'package:streak/features/settings/pages/quotes_page.dart';
 import 'package:streak/features/settings/settings_actions.dart';
@@ -990,6 +991,13 @@ class _ClassicDataPage extends StatelessWidget {
           title: context.l10n.archived_habits,
           subtitle: context.l10n.archived_habits_sub,
           onTap: () => AppNavigator.push(const ArchivedHabitsPage()),
+        ),
+        settingsDivider(context),
+        NavRow(
+          icon: LucideIcons.link,
+          title: context.l10n.integrations,
+          subtitle: context.l10n.integrations_sub,
+          onTap: () => AppNavigator.push(const IntegrationsPage()),
         ),
         settingsDivider(context),
         NavRow(

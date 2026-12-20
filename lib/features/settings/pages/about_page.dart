@@ -250,6 +250,24 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ),
           ),
+          const SizedBox(height: 6),
+          Entrance(
+            index: 8,
+            delay: _base,
+            child: GestureDetector(
+              onTap: () => _open(_kGitHubUrl),
+              child: Text(
+                context.l10n.about_based_on,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.45,
+                  fontWeight: FontWeight.w600,
+                  color: muted.withValues(alpha: 0.8),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
