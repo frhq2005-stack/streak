@@ -62,6 +62,9 @@ class IntegrationStore {
   static Future<void> saveEvent(StoredEvent event) =>
       _open.put('$_eventPrefix${event.key}', event.toMap());
 
+  static Future<void> removeEvent(String key) =>
+      _open.delete('$_eventPrefix$key');
+
   static IntegrationLink? link(IntegrationSource source) =>
       _read('$_linkPrefix${source.id}', IntegrationLink.fromMap);
 

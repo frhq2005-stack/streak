@@ -17,9 +17,9 @@ import 'package:streak/core/widgets/section_label.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/integrations/data/external_event.dart';
+import 'package:streak/features/integrations/data/import_issue.dart';
 import 'package:streak/features/integrations/data/integration_ledger.dart';
 import 'package:streak/features/integrations/data/integration_link.dart';
-import 'package:streak/features/integrations/services/gymmane_import.dart';
 import 'package:streak/features/integrations/state/integrations_controller.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
 
@@ -52,8 +52,9 @@ class _IntegrationsPageState extends State<IntegrationsPage> {
       }
     }
     if (bytes == null) {
-      if (mounted)
+      if (mounted) {
         AppSnackbar.error(context, context.l10n.integration_could_not_read);
+      }
       return;
     }
     if (!mounted) return;

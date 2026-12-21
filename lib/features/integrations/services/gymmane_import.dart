@@ -3,17 +3,10 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:streak/core/extensions/date_extensions.dart';
 import 'package:streak/features/integrations/data/external_event.dart';
+import 'package:streak/features/integrations/data/import_issue.dart';
 
 /// A row or file the importer could not use, kept as a code plus the raw value
 /// so the page can translate it and still show what was wrong.
-class ImportIssue {
-  const ImportIssue({required this.code, this.row = 0, this.value = ''});
-
-  final String code;
-  final int row;
-  final String value;
-}
-
 class GymManeImportResult {
   const GymManeImportResult({
     this.events = const [],

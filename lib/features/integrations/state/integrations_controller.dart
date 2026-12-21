@@ -5,6 +5,7 @@ import 'package:streak/core/extensions/date_extensions.dart';
 import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/integrations/data/external_event.dart';
+import 'package:streak/features/integrations/data/import_issue.dart';
 import 'package:streak/features/integrations/data/integration_ledger.dart';
 import 'package:streak/features/integrations/data/integration_link.dart';
 import 'package:streak/features/integrations/data/integration_store.dart';

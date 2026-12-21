@@ -367,6 +367,7 @@ class SettingsActions {
     if (confirmed != true || !context.mounted) return;
 
     await context.read<HabitsController>().clearProgress();
+    if (!context.mounted) return;
     await context.read<IntegrationsController>().clearProgress();
     if (!context.mounted) return;
     context.read<NotesController>().reload();
@@ -397,6 +398,7 @@ class SettingsActions {
     await BackupService.safetyCopy();
     await NotificationService().cancelAll();
     await LocalStore.wipeEverything();
+    if (!context.mounted) return;
     await context.read<IntegrationsController>().clear();
     if (!context.mounted) return;
     await context.read<HabitsController>().reload();
