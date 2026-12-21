@@ -2,6 +2,24 @@
 
 Updated by the implementation agent. Read this first to resume.
 
+## Handoff
+
+- Current branch: `vibe/integrations-gymmane` in
+  `/workspace/github__frhq2005-stack__streak`.
+- Last pushed commit: `4e85548` (the sync work below is local until a push is
+  accepted).
+- Owner of this section: the main agent. No sub-agents are running.
+- Collaboration boundaries: the main agent owns synchronization and external
+  connectors; Qoder owns app blocking, habits and related product features;
+  the GPT agent is read-only research/review. Nothing in this sandbox is
+  shared with them, so no file is edited on their behalf.
+- Next agent: read this note, then `docs/integrations/sync.md`. Do not commit
+  the local build dirt (`analysis_options.yaml`, `android/gradle.properties`,
+  `android/build/`); the sync source, tests, `pubspec.yaml`/`pubspec.lock` and
+  docs are the intended changes.
+- Next step: finish the debug APK checkpoint, commit, then make one push
+  attempt and report the exact result.
+
 ## Current state
 
 - Base: `InlitX/streak` main at `77ce29413bf8b9d0d65eb83ffd08acb8d642fa01`
@@ -11,9 +29,10 @@ Updated by the implementation agent. Read this first to resume.
 - Draft PR: https://github.com/frhq2005-stack/streak/pull/1
 - Local clone: `/workspace/github__frhq2005-stack__streak` for delivery;
   the implementation clone is `/tmp/opencode/research/streak`.
-- Sandbox toolchain: Flutter 3.50.3 (the project's CI pins 3.41.9), Dart
-  3.14.3, JDK 21, Android SDK 36/37 present. The host is arm64, so the SDK was
-  run with the arm64 Dart SDK and arm64 Flutter engine artifacts.
+- Sandbox toolchain: the project's CI-pinned Flutter 3.41.9 / Dart 3.11.5 is
+  now installed locally, alongside Flutter 3.50.3 / Dart 3.14.3 used earlier.
+  The host is arm64, so both SDKs run with arm64 Dart and arm64 engine
+  artifacts. JDK 21 and Android SDK 36/37 are present.
 
 ## Completed milestones
 
@@ -53,6 +72,55 @@ Updated by the implementation agent. Read this first to resume.
 - Backup payload carries the integration ledger; restore, clear-progress and
   wipe-data handle it too.
 
+### M4: Two-device sync foundation
+
+- `lib/features/sync/`: entities, operations, per-record revisions, tombstones,
+  conflict inbox, Hive store, deterministic three-way merge.
+- X25519 pairing with HKDF-SHA256 directional AES-256-GCM keys, a 6-digit
+  confirmation code, encrypted envelopes, replay-safe operation ids.
+- `SyncEngine` capture/accept/pump, loopback and folder-mailbox transports.
+- `SyncPairingService` creates and joins invites; both sides derive the same
+  confirmation code. The initiator's pairing id is authoritative and the
+  joiner echoes it. Pairing metadata has no keys; the key-vault abstraction
+  keeps private keys out of operations and backups. `SyncPairingVault` keeps
+  the derived directional keys in the (encrypted in production) vault.
+
+### M5: Completion and focus-gate synchronization
+
+- `HabitDayApplier`/`HabitDaySync` capture ticks, untick tombstones, amounts and
+  corrections, with a debounced `HabitDaySyncRecorder`.
+- `record_sync_appliers.dart` covers the rest of the approved records: habit
+  metadata (with note/focus cascade), category, habit note, todo, todo tag and
+  focus session.
+- `FocusGateRuleSet` models each blocked package as its own record, so an
+  addition and a removal merge independently. Removal is a tombstone, not a
+  union that can never shrink.
+
+### M6: External connector pipeline
+
+- `ExternalConnector` contract with connector requests/responses.
+- `GymManeConnector` (official CSV/ZIP export; no fake direct API).
+- `ChessComConnector` (official Published-Data API archive JSON, ETag cache,
+  429/HTTP error reporting, stable game ids).
+- `ExternalEventSyncApplier` reuses the integration ledger so an event arriving
+  through a file and through device sync is stored once; no echo operations.
+- `ConnectorRefreshService` applies per-source opt-in, offline, throttling,
+  manual refresh, ETag reuse, error status and revoke policy.
+- `docs/integrations/connectors.md` records the official interfaces and
+  limits.
+
+### M7: Sync design record
+
+- `docs/integrations/sync.md`: complete scope matrix, pairing/key flow,
+  transport and permissions, offline behavior, merge/tombstone rules, security
+  boundaries, connector pipeline, test plan and rollout phases.
+
+### M8: Status controller
+
+- `SyncController` (headless) exposes configured/active state, pending
+  operations, open conflicts, last error, manual sync, pause, resume and
+  revoke for one pairing. The UI can be built on it in the next slice.
+
 ## Verification
 
 | Command | Result |
@@ -60,52 +128,76 @@ Updated by the implementation agent. Read this first to resume.
 | Pure Dart logic tests (scratch package using the same source files) | 10/10 passed |
 | `flutter test --no-pub test/integration_event_test.dart test/integration_gymmane_import_test.dart test/integration_reconcile_test.dart` | 18/18 passed |
 | `flutter test --no-pub test/integrations_page_test.dart` | 1/1 passed |
-| `flutter test --no-pub` (whole suite) | 700 passed, 2 skipped, 0 failed |
+| `flutter test --no-pub` (whole suite, Flutter 3.50.3) | 700 passed, 2 skipped, 0 failed |
 | Focused rerun after the last changes (integrations + settings page) | 24/24 passed |
+| Sync, transport, connector and external-pipeline tests (Flutter 3.50.3) | 34/34 passed |
+| Expanded sync, transport, crypto, store, pairing, applier and connector tests (CI-pinned Flutter 3.41.9) | **66/66 passed** |
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
-| Android debug build | attempted twice; blocked by the sandbox toolchain, see below |
+| `flutter analyze --no-pub --no-fatal-infos` (CI-pinned Flutter 3.41.9) | **No issues found** (119s) |
+| `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | running; previous run: 735 passed, 2 skipped, 1 flaky widget test that passes in isolation |
+| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | running; see the checkpoint table |
 
 ### Android build attempts
 
-Both attempts ran in the delivery clone with `ANDROID_HOME=/root/android-sdk`,
-the SDK's `aapt2` routed through the qemu wrapper, and `zipalign` wrapped for
-arm64.
+All attempts ran in the delivery clone with `ANDROID_HOME=/root/android-sdk`.
+Sandbox-only workarounds (arm64 Dart, aapt2/zipalign qemu wrappers, Kotlin
+resolution pins) are not committed.
 
-1. `flutter build apk --debug` failed after 29m57s:
+1. Flutter 3.50.3, `flutter build apk --debug` failed after 29m57s:
    `Your project's Gradle version (8.12.0) is lower than Flutter's minimum
    supported version of 9.3.1.`
-   The project pins Gradle 8.12 for its CI's Flutter 3.41.9.
-2. `flutter build apk --debug --android-skip-build-dependency-validation`
-   failed after 6m26s at `android/build.gradle.kts:33` with
-   `'com.android.build.api.dsl.ApplicationDefaultConfig
-   com.android.build.api.dsl.ApplicationExtension.getDefaultConfig()'`,
-   the AGP DSL mismatch that the bypass exposes.
+2. Flutter 3.50.3 with `--android-skip-build-dependency-validation` failed
+   after 6m26s at `android/build.gradle.kts:33` with an AGP DSL mismatch
+   (`ApplicationExtension.getDefaultConfig()`).
+3. Flutter 3.41.9 failed after 1h1m56s because the Gradle plugin invokes the
+   SDK's `flutter` shell script, which ran the x64 tool snapshot on the arm64
+   Dart VM (`Snapshot not compatible with the current VM configuration`).
+   Locally the script was pointed at the tool source run by the arm64 Dart SDK.
+4. Flutter 3.41.9 then failed after 14m29s in `:home_widget:compileDebugKotlin`:
+   Kotlin metadata 2.3.0 from `kotlin-stdlib 2.3.21` and
+   `kotlinx-coroutines 1.12.0-rc01` against the project's Kotlin 2.1.0.
+   A local Gradle `resolutionStrategy` pinned stdlib 2.1.0 and coroutines
+   1.9.0.
+5. Retry with those pins: running / result below.
 
-No native Android code was changed by this branch, so this is an environment
-limit, not a regression. A build with the project's pinned Flutter 3.41.9 is
-still the open verification step.
+## Debug APK checkpoints
+
+| Change set | Command | Result | APK size | SHA-256 |
+|---|---|---|---|---|
+| Sync foundation + connectors | `flutter build apk --debug --no-pub` (Flutter 3.41.9, JDK 21, sandbox-only Kotlin pins) | running | - | - |
+
+The Kotlin pins and arm64 toolchain tweaks are sandbox-only and are not
+committed, so a successful APK is a checkpoint, not proof that the unmodified
+build config resolves the same way elsewhere. No APK has been delivered.
+`build/` stays untracked, and the sandbox APK is not downloadable unless a
+private artifact mechanism is approved.
 
 ## Next milestone
 
-1. Confirm the Flutter test run.
-2. Add a widget test for `IntegrationsPage` (import button + link sheet).
-3. Android focus gate: usage access + overlay + allowlist + PIN exit +
-   distraction log, behind a documented channel; keep it best-effort.
-4. Chess.com and GitHub manual imports, then optional network fetches with
-   cache and rate limits.
-5. Accessibility and supportive consequences.
+1. Finish the CI-pinned full suite and the Android debug build.
+2. Push these commits to the fork once (report a 403 instead of retrying).
+3. Pairing/status UI, Android Keystore-backed key vault, WorkManager periodic
+   sync, conflict inbox.
+4. Appliers for the rest of the scope matrix: todos, categories, notes and
+   focus sessions.
+5. Android focus gate implementation behind the documented channel.
 
 ## Blockers and assumptions
 
-- No delivery blocker: the fork exists and the draft PR is open. The only
-  unverified area is a real Android debug build and device-level blocking.
-- Sandbox CI difference: local Flutter 3.50.3 needed a one-line cupertino
-  import in `app_navigator.dart`; the project's CI uses 3.41.9.
-- The Android debug build could not be verified in this sandbox: its Flutter
-  3.50.3 expects Gradle 9.3.1 and a newer AGP DSL, while the project pins
-  Gradle 8.12 for Flutter 3.41.9. Release signing and device-level blocking
-  behavior also cannot be verified here.
+- Remote write access: the prompt reports a previous 403 on push. The branch on
+  GitHub is at `4e85548` from the earlier successful push; new commits are
+  local until one push attempt is made.
+- The sync module is a tested foundation, not yet wired into the app's
+  providers or Settings UI.
+- Secure key storage is an interface plus an in-memory test vault; the Android
+  Keystore implementation is not written.
+- Background sync (WorkManager) and the pairing screens are not implemented.
+- Sandbox CI difference: the project's CI uses Flutter 3.41.9 / Dart 3.11.5,
+  now installed locally. Earlier checks also ran on Flutter 3.50.3.
+- Android release signing and device-level blocking behavior cannot be
+  verified here.
 - Network sources stay opt-in and off by default; the fork keeps Streak's
-  no-internet permission unless a later slice explicitly adds it.
-- The integration ledger travels in Streak backups, but a data-folder move
-  (`DataLocation`) was not extended to the new Hive box.
+  no-internet permission.
+- The integration ledger travels in Streak backups, but sync state and pairing
+  material do not, and a data-folder move (`DataLocation`) was not extended to
+  the new Hive boxes.
