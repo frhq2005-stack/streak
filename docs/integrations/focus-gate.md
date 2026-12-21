@@ -100,7 +100,7 @@ no AppBlock code is used.
 | Block-screen overlay with back/emergency actions | Implemented |
 | Distraction counter | Implemented (count only, no per-app log yet) |
 | Habit selection and "already done today" guard | Implemented |
-| Automatic stop when the habit is completed | Not implemented; stop from the notification or gate page |
+| Automatic stop when the habit is completed | Implemented (best effort: stops when Streak is running and the linked habit is completed) |
 | Accessibility-based faster detection | Not implemented (optional) |
 | Scheduled exception windows | Not implemented |
 | Per-app distraction log | Not implemented |

@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:streak/core/extensions/date_extensions.dart';
+import 'package:streak/features/habits/state/habits_controller.dart';
 
 class FocusGateStatus {
   const FocusGateStatus({
@@ -10,6 +14,7 @@ class FocusGateStatus {
     this.allowed = 0,
     this.distractions = 0,
     this.habitName = '',
+    this.habitId = '',
     this.endAt,
     this.hasPin = false,
   });
@@ -22,6 +27,7 @@ class FocusGateStatus {
   final int allowed;
   final int distractions;
   final String habitName;
+  final String habitId;
   final DateTime? endAt;
   final bool hasPin;
 
@@ -44,6 +50,7 @@ class FocusGateStatus {
       allowed: (map['allowed'] as num?)?.toInt() ?? 0,
       distractions: (map['distractions'] as num?)?.toInt() ?? 0,
       habitName: (map['habitName'] ?? '') as String,
+      habitId: (map['habitId'] ?? '') as String,
       endAt: end > 0 ? DateTime.fromMillisecondsSinceEpoch(end) : null,
       hasPin: map['hasPin'] == true,
     );
@@ -115,11 +122,13 @@ class FocusGate {
 
   static Future<bool> start({
     required String habitName,
+    String habitId = '',
     required List<String> blocked,
     required List<String> allowed,
     DateTime? endAt,
   }) => _invoke('start', {
     'habitName': habitName,
+    'habitId': habitId,
     'blocked': blocked,
     'allowed': allowed,
     'endAt': endAt?.millisecondsSinceEpoch ?? 0,
@@ -155,6 +164,48 @@ class FocusGate {
       return false;
     } on PlatformException {
       return false;
+    }
+  }
+}
+
+/// Stops a running gate when its linked habit becomes completed. It is best
+/// effort: the native service keeps blocking if the Flutter engine is gone,
+/// and the notification/PIN can always end it.
+class FocusGateHabitWatcher {
+  FocusGateHabitWatcher({required this.habits});
+
+  final HabitsController habits;
+  bool _started = false;
+  bool _checking = false;
+
+  void start() {
+    if (_started) return;
+    _started = true;
+    habits.addListener(_onChanged);
+  }
+
+  void dispose() {
+    if (!_started) return;
+    _started = false;
+    habits.removeListener(_onChanged);
+  }
+
+  void _onChanged() {
+    unawaited(check());
+  }
+
+  Future<void> check() async {
+    if (_checking) return;
+    _checking = true;
+    try {
+      final status = await FocusGate.status();
+      if (!status.running || status.habitId.isEmpty) return;
+      final habit = habits.byId(status.habitId);
+      if (habit != null && habit.isCompletedOn(AppClock.today())) {
+        await FocusGate.stop();
+      }
+    } finally {
+      _checking = false;
     }
   }
 }

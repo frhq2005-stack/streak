@@ -13,6 +13,7 @@ object FocusGateState {
     private const val KEY_BLOCKED = "blocked"
     private const val KEY_ALLOWED = "allowed"
     private const val KEY_HABIT = "habitName"
+    private const val KEY_HABIT_ID = "habitId"
     private const val KEY_END = "endAt"
     private const val KEY_RUNNING = "running"
     private const val KEY_PIN_HASH = "pinHash"
@@ -39,6 +40,9 @@ object FocusGateState {
     fun habitName(context: Context): String =
         prefs(context).getString(KEY_HABIT, "") ?: ""
 
+    fun habitId(context: Context): String =
+        prefs(context).getString(KEY_HABIT_ID, "") ?: ""
+
     fun endAt(context: Context): Long = prefs(context).getLong(KEY_END, 0L)
 
     fun running(context: Context): Boolean =
@@ -52,8 +56,9 @@ object FocusGateState {
         prefs(context).edit().putInt(KEY_DISTRACTIONS, next).apply()
     }
 
-    fun start(context: Context, habitName: String, endAt: Long) {
+    fun start(context: Context, habitId: String, habitName: String, endAt: Long) {
         prefs(context).edit()
+            .putString(KEY_HABIT_ID, habitId)
             .putString(KEY_HABIT, habitName)
             .putLong(KEY_END, endAt)
             .putBoolean(KEY_RUNNING, true)

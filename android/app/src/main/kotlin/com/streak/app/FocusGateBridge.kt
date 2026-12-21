@@ -100,6 +100,7 @@ object FocusGateBridge {
         FocusGateState.setAllowed(context, allowed)
         FocusGateState.start(
             context,
+            call.argument<String>("habitId") ?: "",
             call.argument<String>("habitName") ?: "",
             call.argument<Number>("endAt")?.toLong() ?: 0L,
         )
@@ -120,6 +121,7 @@ object FocusGateBridge {
         "blocked" to FocusGateState.blocked(context).size,
         "allowed" to FocusGateState.allowed(context).size,
         "habitName" to FocusGateState.habitName(context),
+        "habitId" to FocusGateState.habitId(context),
         "endAt" to FocusGateState.endAt(context),
         "hasPin" to FocusGateState.hasPin(context),
         "distractions" to FocusGateState.distractions(context),

@@ -112,6 +112,7 @@ class _FocusGatePageState extends State<FocusGatePage> {
     }
     final started = await FocusGate.start(
       habitName: habit?.name ?? '',
+      habitId: habit?.id ?? '',
       blocked: _blocked.toList(),
       allowed: _allowed.toList(),
       endAt: _minutes == 0

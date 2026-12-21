@@ -150,11 +150,11 @@ Updated by the implementation agent. Read this first to resume.
 | Focused rerun after the last changes (integrations + settings page) | 24/24 passed |
 | Sync, transport, connector and external-pipeline tests (Flutter 3.50.3) | 34/34 passed |
 | Expanded sync, transport, crypto, store, pairing, applier and connector tests (CI-pinned Flutter 3.41.9) | **66/66 passed** |
-| Focus-gate channel wrapper + page widget tests | **2/2 passed** |
+| Focus-gate channel wrapper + page widget tests | **4/4 passed** |
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
 | `flutter analyze --no-pub --no-fatal-infos` (CI-pinned Flutter 3.41.9) | **No issues found** (119s) |
 | `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | **765 passed, 2 skipped, 1 failed**: `duplicate_habit_test.dart` "saving the copy keeps its settings but not its history" (passes 6/6 in isolation; load-sensitive flake) |
-| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | **built**: 721,616,160 bytes with the focus gate, see the checkpoint table |
+| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | **built**: 721,616,468 bytes with the habit-gated focus gate, see the checkpoint table |
 
 ### Android build attempts
 
@@ -209,6 +209,7 @@ load-sensitive widget-test flake, not reproduced in isolation.
 | Sync foundation + connectors | `flutter build apk --debug --no-pub --target-platform android-arm64` (Flutter 3.41.9, JDK 21, sandbox-only toolchain workarounds) | **built in 353s** | 688,142,004 bytes (657 MiB) | `5b6689a58e61481f537281a436ac21629c99d8f2e38079c644a78acdf6d926fb` |
 | Android focus gate | same command after the gate | **built in 1013s** | 721,625,204 bytes (689 MiB) | `4a039f3c5ce036241c5da121bd9b5ee621b8015f0acd46f50dd1458943bc07bf` |
 | Final focus gate (UI fix) | same command again | **built in 424s** | 721,616,160 bytes (689 MiB) | `65af71cab7ae81fa2c1fe26279bce1a7bcfd811d831f45c9d0aeb6ff581a5f6f` |
+| Habit-gated stop | same command again | **built in 797.7s** | 721,616,468 bytes (689 MiB) | `060d0d941c91bcbc8b3dd89f2ddd7a04932800db1e4204834a00b2693ffed4a6` |
 
 The latest APK is also at
 `/sdcard/Download/OpenCode/streak-debug-arm64.apk` (shared Download folder).
