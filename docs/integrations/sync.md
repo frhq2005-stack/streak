@@ -353,3 +353,29 @@ all.
 | Pairing/status UI | Not started |
 | WorkManager background scheduling | Not started |
 | Android focus-gate service | Not started (design only) |
+
+The sync library is intentionally not reachable from the app shell yet: wiring
+it before Android Keystore-backed key storage and the pairing screens would
+ship either insecure key storage or a confusing dead switch. It is exercised by
+66 focused tests instead, and the rollout table above is the wiring plan.
+
+## 14. Wiring notes for the next slice
+
+1. In `_startup`, after `LocalStore.init`, open `SyncStore.open()` and keep the
+   instance for the provider tree.
+2. Create one `SyncEngine` per device, register the appliers
+   (`HabitDayApplier`, `HabitRecordApplier`, `CategoryApplier`,
+   `HabitNoteApplier`, `TodoApplier`, `TodoTagApplier`, `FocusSessionApplier`,
+   `FocusGateApplier`, `ExternalEventSyncApplier`).
+3. Build `EncryptedSyncKeyVault` over the Android Keystore wrapper, then
+   `SyncPairingService` and `SyncPairingVault`.
+4. The pairing screen shows the initiator invite, reads the joiner's reply,
+   displays the 6-digit code on both devices and only then saves the pairing.
+5. `FolderMailboxTransport` uses the folder the person picks. No network
+   permission is needed. A future HTTP transport keeps the same envelopes.
+6. `SyncController` is the headless API for the status page: status, manual
+   sync, pause, resume, revoke.
+7. WorkManager periodic work calls `SyncController.syncNow`; the OS may defer
+   it, so foreground sync on resume stays.
+8. Never add `INTERNET` for folder sync. It is only for an explicit HTTP
+   transport, with user consent and a user-supplied endpoint.

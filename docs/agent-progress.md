@@ -6,8 +6,8 @@ Updated by the implementation agent. Read this first to resume.
 
 - Current branch: `vibe/integrations-gymmane` in
   `/workspace/github__frhq2005-stack__streak`.
-- Last pushed commit: `4e85548` (the sync work below is local until a push is
-  accepted).
+- Last pushed commit: `92f72eb`; the push succeeded and PR #1 was updated on
+  2026-12-21.
 - Owner of this section: the main agent. No sub-agents are running.
 - Collaboration boundaries: the main agent owns synchronization and external
   connectors; Qoder owns app blocking, habits and related product features;
@@ -17,8 +17,9 @@ Updated by the implementation agent. Read this first to resume.
   the local build dirt (`analysis_options.yaml`, `android/gradle.properties`,
   `android/build/`); the sync source, tests, `pubspec.yaml`/`pubspec.lock` and
   docs are the intended changes.
-- Next step: finish the debug APK checkpoint, commit, then make one push
-  attempt and report the exact result.
+- Next step: commit this checkpoint and push it. Then the next slice is
+  pairing/status UI plus Android Keystore-backed key storage, followed by
+  WorkManager background sync and the native focus gate.
 
 ## Current state
 
@@ -134,8 +135,8 @@ Updated by the implementation agent. Read this first to resume.
 | Expanded sync, transport, crypto, store, pairing, applier and connector tests (CI-pinned Flutter 3.41.9) | **66/66 passed** |
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
 | `flutter analyze --no-pub --no-fatal-infos` (CI-pinned Flutter 3.41.9) | **No issues found** (119s) |
-| `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | running; previous run: 735 passed, 2 skipped, 1 flaky widget test that passes in isolation |
-| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | running; see the checkpoint table |
+| `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | **765 passed, 2 skipped, 1 failed**: `duplicate_habit_test.dart` "saving the copy keeps its settings but not its history" (passes 6/6 in isolation; load-sensitive flake) |
+| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | **built**: 688,142,004 bytes, see the checkpoint table |
 
 ### Android build attempts
 
@@ -158,42 +159,63 @@ resolution pins) are not committed.
    `kotlinx-coroutines 1.12.0-rc01` against the project's Kotlin 2.1.0.
    A local Gradle `resolutionStrategy` pinned stdlib 2.1.0 and coroutines
    1.9.0.
-5. Retry with those pins: running / result below.
+5. Retries then exposed the sandbox's x86_64-only Android tooling: the SDK
+   `cmake`/`ninja` (SIGILL), the NDK `clang` (SIGILL), a missing
+   `__emutls_get_address` at the `jni` link, and `jni` still configuring
+   armeabi-v7a. Native cmake/ninja were installed, the NDK compiler entry
+   points were wrapped around the host clang, the NDK builtins library was
+   added to the link, and `jni` was filtered to arm64-v8a. All of these are
+   local and uncommitted.
+6. Final: `flutter build apk --debug --no-pub --target-platform android-arm64`
+   **succeeded in 353s** (688,142,004 bytes,
+   SHA-256 `5b6689a58e61481f537281a436ac21629c99d8f2e38079c644a78acdf6d926fb`).
+
+The full CI-pinned suite finished at 765 passed, 2 skipped and 1 failed:
+`duplicate_habit_test.dart` "saving the copy keeps its settings but not its
+history". The same test passes 6/6 when run alone; the failure is a
+load-sensitive widget-test flake, not reproduced in isolation.
 
 ## Debug APK checkpoints
 
 | Change set | Command | Result | APK size | SHA-256 |
 |---|---|---|---|---|
-| Sync foundation + connectors | `flutter build apk --debug --no-pub` (Flutter 3.41.9, JDK 21, sandbox-only Kotlin pins) | running | - | - |
+| Sync foundation + connectors | `flutter build apk --debug --no-pub --target-platform android-arm64` (Flutter 3.41.9, JDK 21, sandbox-only toolchain workarounds) | **built in 353s** | 688,142,004 bytes (657 MiB) | `5b6689a58e61481f537281a436ac21629c99d8f2e38079c644a78acdf6d926fb` |
 
-The Kotlin pins and arm64 toolchain tweaks are sandbox-only and are not
-committed, so a successful APK is a checkpoint, not proof that the unmodified
-build config resolves the same way elsewhere. No APK has been delivered.
-`build/` stays untracked, and the sandbox APK is not downloadable unless a
-private artifact mechanism is approved.
+The APK exists only in the sandbox at
+`/workspace/github__frhq2005-stack__streak/build/app/outputs/flutter-apk/app-debug.apk`.
+It has not been delivered through any artifact channel.
+
+Sandbox-only workarounds used for this APK (all uncommitted): arm64 Dart and
+Flutter tool wrappers, qemu-wrapped `aapt2`/`zipalign`, Gradle Kotlin
+stdlib/coroutines pins, system cmake/ninja, NDK clang wrappers around the
+native clang, and an arm64-only ABI filter for the `jni` plugin. The committed
+tree does not contain them, so the APK is a checkpoint, not proof that the
+unmodified build config resolves the same way on another machine. `build/`
+stays untracked.
 
 ## Next milestone
 
-1. Finish the CI-pinned full suite and the Android debug build.
-2. Push these commits to the fork once (report a 403 instead of retrying).
-3. Pairing/status UI, Android Keystore-backed key vault, WorkManager periodic
-   sync, conflict inbox.
-4. Appliers for the rest of the scope matrix: todos, categories, notes and
-   focus sessions.
-5. Android focus gate implementation behind the documented channel.
+1. Pairing/status UI and Android Keystore-backed key storage (the gate for
+   wiring the sync library into the app shell).
+2. WorkManager periodic sync and foreground opportunistic sync.
+3. Native Android focus-gate service behind the documented channel.
+4. Conflict-inbox UI and real two-device testing.
 
 ## Blockers and assumptions
 
-- Remote write access: the prompt reports a previous 403 on push. The branch on
-  GitHub is at `4e85548` from the earlier successful push; new commits are
-  local until one push attempt is made.
-- The sync module is a tested foundation, not yet wired into the app's
-  providers or Settings UI.
+- Remote write access: confirmed (`push: true` on the fork) and the branch was
+  pushed successfully. The earlier reported 403 is not reproducible now.
+- The sync module and connector services are tested libraries, not yet wired
+  into the app's providers or Settings UI. A reference audit shows the only
+  app-side import is `external_event_sync.dart`; the pairing/status screens and
+  secure key storage are the gate for wiring them.
 - Secure key storage is an interface plus an in-memory test vault; the Android
   Keystore implementation is not written.
 - Background sync (WorkManager) and the pairing screens are not implemented.
 - Sandbox CI difference: the project's CI uses Flutter 3.41.9 / Dart 3.11.5,
   now installed locally. Earlier checks also ran on Flutter 3.50.3.
+- JDK 17 is not installed here; the APK checkpoint used JDK 21, which Gradle
+  8.12 and AGP 8.9 accept. CI should keep its JDK 17.
 - Android release signing and device-level blocking behavior cannot be
   verified here.
 - Network sources stay opt-in and off by default; the fork keeps Streak's
