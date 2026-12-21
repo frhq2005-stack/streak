@@ -309,6 +309,7 @@ class _StartCard extends StatelessWidget {
         children: [
           DropdownButtonFormField<String>(
             initialValue: habitId.isEmpty ? null : habitId,
+            isExpanded: true,
             decoration: InputDecoration(
               labelText: context.l10n.focus_gate_habit,
               border: const OutlineInputBorder(),
@@ -316,7 +317,10 @@ class _StartCard extends StatelessWidget {
             items: [
               DropdownMenuItem(
                 value: '',
-                child: Text(context.l10n.focus_gate_no_habit),
+                child: Text(
+                  context.l10n.focus_gate_no_habit,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               for (final habit in habits)
                 DropdownMenuItem(

@@ -150,6 +150,7 @@ Updated by the implementation agent. Read this first to resume.
 | Focused rerun after the last changes (integrations + settings page) | 24/24 passed |
 | Sync, transport, connector and external-pipeline tests (Flutter 3.50.3) | 34/34 passed |
 | Expanded sync, transport, crypto, store, pairing, applier and connector tests (CI-pinned Flutter 3.41.9) | **66/66 passed** |
+| Focus-gate channel wrapper + page widget tests | **2/2 passed** |
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
 | `flutter analyze --no-pub --no-fatal-infos` (CI-pinned Flutter 3.41.9) | **No issues found** (119s) |
 | `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | **765 passed, 2 skipped, 1 failed**: `duplicate_habit_test.dart` "saving the copy keeps its settings but not its history" (passes 6/6 in isolation; load-sensitive flake) |
@@ -186,6 +187,15 @@ resolution pins) are not committed.
 6. Final: `flutter build apk --debug --no-pub --target-platform android-arm64`
    **succeeded in 353s** (688,142,004 bytes,
    SHA-256 `5b6689a58e61481f537281a436ac21629c99d8f2e38079c644a78acdf6d926fb`).
+7. After the focus gate, the same debug command **succeeded in 1013s**
+   (721,625,204 bytes,
+   SHA-256 `4a039f3c5ce036241c5da121bd9b5ee621b8015f0acd46f50dd1458943bc07bf`).
+8. Release APK: **blocked** on this arm64 host. The AOT step looks for
+   `android-arm64-release/linux-arm64/gen_snapshot`, but the Android ARM64
+   release artifacts ship only the `linux-x64` host tool. Running it under
+   qemu is not practical. The debug APK is therefore the checkpoint; its size
+   is the debug engine (`libflutter.so` 367 MB plus the Vulkan validation
+   layer 233 MB), not the app code.
 
 The full CI-pinned suite finished at 765 passed, 2 skipped and 1 failed:
 `duplicate_habit_test.dart` "saving the copy keeps its settings but not its
