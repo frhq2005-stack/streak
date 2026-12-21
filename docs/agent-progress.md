@@ -6,7 +6,7 @@ Updated by the implementation agent. Read this first to resume.
 
 - Current branch: `vibe/integrations-gymmane` in
   `/workspace/github__frhq2005-stack__streak`.
-- Last pushed commit: `92f72eb`; the push succeeded and PR #1 was updated on
+- Last pushed commit: `f753e92`; the push succeeded and PR #1 was updated on
   2026-12-21.
 - Owner of this section: the main agent. No sub-agents are running.
 - Collaboration boundaries: the main agent owns synchronization and external
@@ -222,13 +222,35 @@ tree does not contain them, so the APK is a checkpoint, not proof that the
 unmodified build config resolves the same way on another machine. `build/`
 stays untracked.
 
+## Performance profile (APK size)
+
+Measured on the final debug APK (`721,616,160` bytes):
+
+| Part | Bytes | Share |
+|---|---|---|
+| `lib/arm64-v8a/libflutter.so` (debug engine) | 367,060,880 | 51% |
+| `lib/arm64-v8a/libVkLayer_khronos_validation.so` | 233,563,224 | 32% |
+| `kernel_blob.bin` + isolate snapshot | 123,273,040 | 17% |
+| `classes*.dex` | ~27,000,000 | 4% |
+| App assets, sounds, fonts, resources | the small remainder | <1% |
+
+The debug engine and its Vulkan validation layer are 83% of the APK. App code
+and assets cannot materially reduce it. A release/R8 AOT build would drop the
+debug engine, but this arm64 host cannot run Flutter's Android AOT compiler
+(`gen_snapshot` is x86-64; under qemu it dies with `QEMU internal SIGSEGV`).
+Startup, memory and rendering profiling are also blocked: there is no running
+device or emulator in this sandbox. No speculative micro-optimization was made
+without a measurement.
+
 ## Next milestone
 
 1. Pairing/status UI and Android Keystore-backed key storage (the gate for
    wiring the sync library into the app shell).
 2. WorkManager periodic sync and foreground opportunistic sync.
-3. Native Android focus-gate service behind the documented channel.
-4. Conflict-inbox UI and real two-device testing.
+3. Conflict-inbox UI and real two-device testing.
+4. Device-test the focus gate (overlay, allowlist, PIN, notification stop).
+5. On an x86-64 host, build release/R8 APKs per ABI and compare size/startup;
+   this arm64 sandbox cannot run Flutter's Android AOT compiler.
 
 ## Blockers and assumptions
 
