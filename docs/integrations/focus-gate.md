@@ -88,6 +88,27 @@ no AppBlock code is used.
 - Website blocking inside a browser needs accessibility and is out of scope.
 - Notifications are not blocked in the first version.
 
+## Implementation status
+
+| Piece | Status |
+|---|---|
+| Usage access + overlay blocking | Implemented (best effort) |
+| Foreground service + ongoing notification | Implemented |
+| Essential allowlist (Settings, system UI, dialer, emergency, launcher, keyboard) | Implemented |
+| User blocklist and allowlist | Implemented |
+| Emergency PIN (salted SHA-256, native, never synced) | Implemented |
+| Block-screen overlay with back/emergency actions | Implemented |
+| Distraction counter | Implemented (count only, no per-app log yet) |
+| Habit selection and "already done today" guard | Implemented |
+| Automatic stop when the habit is completed | Not implemented; stop from the notification or gate page |
+| Accessibility-based faster detection | Not implemented (optional) |
+| Scheduled exception windows | Not implemented |
+| Per-app distraction log | Not implemented |
+| Real-device verification | Pending |
+
+The gate is deliberately dismissible. It must never trap the person, and
+Android Settings always stays reachable.
+
 ## Test plan
 
 - Dart unit tests: allowlist matching, session expiry, day cutoff, PIN hash

@@ -122,6 +122,23 @@ Updated by the implementation agent. Read this first to resume.
   operations, open conflicts, last error, manual sync, pause, resume and
   revoke for one pairing. The UI can be built on it in the next slice.
 
+### M9: Android focus gate (implemented)
+
+- Native `FocusGateService` (foreground, `specialUse`) polls usage events and
+  draws a full-screen overlay over a blocked app.
+- `FocusGatePolicy`: essential apps (Settings, system UI, dialer, emergency,
+  launcher, active keyboard) are always allowed; the person's allowlist and
+  blocklist are honoured. A blocked app is never the Streak app itself.
+- `FocusGateState`: device-local rules, session end, habit label and a salted
+  SHA-256 emergency PIN. None of it is backed up or synchronized.
+- `FocusGateBridge` (`streak/focus_gate`): status, permission screens,
+  installed apps, block/allow sets, PIN, start, stop, emergency unlock.
+- `FocusGatePage` (from Focus setup): permission rows, habit and duration,
+  app/allowlist picker, PIN field, start/stop and distraction count.
+- Best effort by design: the overlay is dismissible, the notification can end
+  the session and system Settings stay reachable. No accessibility service, no
+  device-owner tricks and no uninstall protection.
+
 ## Verification
 
 | Command | Result |
@@ -136,7 +153,7 @@ Updated by the implementation agent. Read this first to resume.
 | `dart analyze` on the changed files | no errors or warnings; only the project-wide Flutter 3.50 material deprecation infos |
 | `flutter analyze --no-pub --no-fatal-infos` (CI-pinned Flutter 3.41.9) | **No issues found** (119s) |
 | `flutter test --no-pub` (CI-pinned Flutter 3.41.9) | **765 passed, 2 skipped, 1 failed**: `duplicate_habit_test.dart` "saving the copy keeps its settings but not its history" (passes 6/6 in isolation; load-sensitive flake) |
-| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | **built**: 688,142,004 bytes, see the checkpoint table |
+| Android debug build (CI-pinned Flutter 3.41.9, JDK 21) | **built**: 721,625,204 bytes with the focus gate, see the checkpoint table |
 
 ### Android build attempts
 
@@ -180,10 +197,11 @@ load-sensitive widget-test flake, not reproduced in isolation.
 | Change set | Command | Result | APK size | SHA-256 |
 |---|---|---|---|---|
 | Sync foundation + connectors | `flutter build apk --debug --no-pub --target-platform android-arm64` (Flutter 3.41.9, JDK 21, sandbox-only toolchain workarounds) | **built in 353s** | 688,142,004 bytes (657 MiB) | `5b6689a58e61481f537281a436ac21629c99d8f2e38079c644a78acdf6d926fb` |
+| Android focus gate | same command after the gate | **built in 1013s** | 721,625,204 bytes (689 MiB) | `4a039f3c5ce036241c5da121bd9b5ee621b8015f0acd46f50dd1458943bc07bf` |
 
-The APK exists only in the sandbox at
-`/workspace/github__frhq2005-stack__streak/build/app/outputs/flutter-apk/app-debug.apk`.
-It has not been delivered through any artifact channel.
+The latest APK is also at
+`/sdcard/Download/OpenCode/streak-debug-arm64.apk` (shared Download folder).
+No APK has been delivered through a remote artifact channel.
 
 Sandbox-only workarounds used for this APK (all uncommitted): arm64 Dart and
 Flutter tool wrappers, qemu-wrapped `aapt2`/`zipalign`, Gradle Kotlin

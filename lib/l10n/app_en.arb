@@ -2096,5 +2096,49 @@
   "integration_issue_zip_empty": "That ZIP has no workout CSV. In GymMane use Export workouts (CSV).",
   "integration_issue_encoding": "That file is not UTF-8 text.",
   "integration_issue_not_csv": "That does not look like a GymMane workout export.",
-  "integration_issue_no_workouts": "No workouts were found in that export."
+  "integration_issue_no_workouts": "No workouts were found in that export.",
+  "focus_gate": "Focus gate",
+  "focus_gate_sub": "Block distracting apps while you focus",
+  "focus_gate_usage": "Usage access",
+  "focus_gate_usage_sub": "Lets the gate see which app is open. Android asks you to allow it in Settings.",
+  "focus_gate_overlay": "Display over apps",
+  "focus_gate_overlay_sub": "Lets the block screen appear above a distracting app.",
+  "focus_gate_grant": "Allow",
+  "focus_gate_apps": "Apps",
+  "focus_gate_apps_sub": "{blocked} blocked · {allowed} always allowed",
+  "@focus_gate_apps_sub": {
+    "placeholders": {
+      "blocked": { "type": "int" },
+      "allowed": { "type": "int" }
+    }
+  },
+  "focus_gate_block": "Block",
+  "focus_gate_allow": "Always allow",
+  "focus_gate_search": "Search apps",
+  "focus_gate_done": "Done",
+  "focus_gate_habit": "Habit",
+  "focus_gate_no_habit": "No habit, just a timer",
+  "focus_gate_duration": "How long",
+  "focus_gate_until_stop": "Until I stop",
+  "focus_gate_pin": "Emergency PIN",
+  "focus_gate_pin_sub": "Optional, 4 to 8 digits. It unlocks the block screen.",
+  "focus_gate_pin_saved": "A PIN is saved. Type a new one to replace it.",
+  "focus_gate_pin_invalid": "Use 4 to 8 digits.",
+  "focus_gate_start": "Start blocking",
+  "focus_gate_stop": "Stop blocking",
+  "focus_gate_running": "Focus gate is on",
+  "focus_gate_running_sub": "{habit} · {count} distractions",
+  "@focus_gate_running_sub": {
+    "placeholders": {
+      "habit": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "focus_gate_need_permissions": "Allow usage access and display over apps first.",
+  "focus_gate_need_apps": "Choose at least one app to block.",
+  "focus_gate_started": "Blocking started.",
+  "focus_gate_stopped": "Blocking stopped.",
+  "focus_gate_unsupported": "The focus gate is only available on Android.",
+  "focus_gate_already_done": "That habit is already done today.",
+  "focus_gate_no_apps": "No apps found."
 }
