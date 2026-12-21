@@ -282,6 +282,21 @@ class HabitsController extends ChangeNotifier {
     HomeWidgetService.syncSoon(() => asMap);
   }
 
+  /// Writes completions that came from device sync. Unlike [update], it does
+  /// not reschedule notifications or chime: those are local side effects, and
+  /// a remote operation must be applied identically on every device.
+  Future<void> applySyncedCompletions(
+    String id,
+    Map<String, Completion> completions,
+  ) async {
+    final habit = _habits[id];
+    if (habit == null) return;
+    final updated = habit.copyWith(completions: completions);
+    _habits[id] = updated;
+    notifyListeners();
+    await LocalStore.guardWrites(() => LocalStore.writeHabit(updated));
+  }
+
   Future<void> toggle(String id, DateTime date, {bool fromFocus = false}) async {
     final habit = _habits[id];
     if (habit == null) return;
