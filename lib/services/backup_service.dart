@@ -19,6 +19,7 @@ import 'package:streak/features/habits/data/habit.dart';
 import 'package:streak/features/habits/data/habit_note.dart';
 import 'package:streak/features/todos/data/todo.dart';
 import 'package:streak/features/todos/data/todo_tag.dart';
+import 'package:streak/features/integrations/data/integration_store.dart';
 import 'package:streak/services/vault_writer.dart';
 
 const _kBackupVersion = 2;
@@ -42,6 +43,7 @@ class BackupData {
     this.deleted = const {},
     this.cleared = const {},
     this.days = const {},
+    this.integrations = const [],
   });
 
   final List<Habit> habits;
@@ -58,6 +60,7 @@ class BackupData {
   final Map<String, int> deleted;
   final Map<String, int> cleared;
   final Map<String, int> days;
+  final List<Map<String, dynamic>> integrations;
 
   bool get isEmpty =>
       habits.isEmpty && notes.isEmpty && focus.isEmpty && todos.isEmpty;
@@ -83,6 +86,8 @@ class BackupService {
             LocalStore.readFocusSessions().map((f) => f.toMap()).toList(),
         'todos': LocalStore.readTodos().map((t) => t.toMap()).toList(),
         'todoTags': LocalStore.readTodoTags().map((t) => t.toMap()).toList(),
+        if (IntegrationStore.isOpen)
+          'integrations': IntegrationStore.exportEntries(),
         'settings': {
           for (final key in backupSettingKeys)
             if (LocalStore.setting<Object?>(key, null) case final value?)
@@ -411,6 +416,12 @@ class BackupService {
       deleted: _stamps(root['deleted']),
       cleared: _stamps(root['cleared']),
       days: _stamps(root['days']),
+      integrations: root['integrations'] is List
+          ? [
+              for (final raw in root['integrations'] as List)
+                if (raw is Map) Map<String, dynamic>.from(raw),
+            ]
+          : const [],
     );
 
     if (data.isEmpty && data.deleted.isEmpty) {

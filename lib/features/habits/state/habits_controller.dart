@@ -13,6 +13,7 @@ import 'package:streak/features/habits/data/streak_milestones.dart';
 import 'package:streak/features/habits/data/substep.dart';
 import 'package:streak/features/habits/data/todo_credit.dart';
 import 'package:streak/features/habits/data/vacation.dart';
+import 'package:streak/features/integrations/data/integration_store.dart';
 import 'package:streak/features/room/state/room_controller.dart';
 import 'package:streak/features/todos/data/todo.dart';
 import 'package:streak/services/backup_archive.dart';
@@ -279,6 +280,21 @@ class HabitsController extends ChangeNotifier {
       }
     }
     HomeWidgetService.syncSoon(() => asMap);
+  }
+
+  /// Writes completions that came from device sync. Unlike [update], it does
+  /// not reschedule notifications or chime: those are local side effects, and
+  /// a remote operation must be applied identically on every device.
+  Future<void> applySyncedCompletions(
+    String id,
+    Map<String, Completion> completions,
+  ) async {
+    final habit = _habits[id];
+    if (habit == null) return;
+    final updated = habit.copyWith(completions: completions);
+    _habits[id] = updated;
+    notifyListeners();
+    await LocalStore.guardWrites(() => LocalStore.writeHabit(updated));
   }
 
   Future<void> toggle(String id, DateTime date, {bool fromFocus = false}) async {
@@ -757,6 +773,13 @@ class HabitsController extends ChangeNotifier {
       if (current != null && current.reminders.isNotEmpty) {
         await _notifications.scheduleFor(current);
       }
+    }
+    if (data.integrations.isNotEmpty || replace) {
+      await IntegrationStore.init();
+      await IntegrationStore.importEntries(
+        data.integrations,
+        replace: replace,
+      );
     }
   }
 

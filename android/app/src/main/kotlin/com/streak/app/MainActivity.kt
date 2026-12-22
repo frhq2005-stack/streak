@@ -31,6 +31,13 @@ class MainActivity : FlutterFragmentActivity() {
         focusChannel =
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FocusBridge.CHANNEL)
                 .also { FocusBridge.attach(applicationContext, it) }
+        FocusGateBridge.attach(
+            applicationContext,
+            MethodChannel(
+                flutterEngine.dartExecutor.binaryMessenger,
+                FocusGateBridge.CHANNEL,
+            ),
+        )
         HealthBridge.attach(this, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, HealthBridge.CHANNEL))
         SoundBridge.attach(applicationContext, MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SoundBridge.CHANNEL))
         live = this

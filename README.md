@@ -186,6 +186,8 @@ Everything stays on your device. No account, no ads.
 
 - **Import** from Loop Habit Tracker, HabitKit, Habitica and HabitBull,
   history and streaks included, or any CSV with a habit and a date
+- **GymMane workouts** can complete or feed a habit, imported offline from
+  CSV or ZIP (see [the integration notes](docs/integrations/gymmane.md))
 - Backup and restore with a single file you keep yourself
 - **Automatic backups**, daily or weekly, to a folder of your choosing
 - **App lock** with a PIN or your fingerprint, for phones without one

@@ -24,6 +24,7 @@ import 'package:streak/core/shortcuts/app_shortcuts.dart';
 import 'package:streak/core/utils/responsive.dart';
 import 'package:streak/core/widgets/page_motion.dart';
 import 'package:streak/core/widgets/glass.dart';
+import 'package:streak/features/focus/services/focus_gate.dart';
 import 'package:streak/features/focus/state/focus_actions.dart';
 import 'package:streak/features/focus/state/focus_controller.dart';
 import 'package:streak/features/habits/data/habit.dart';
@@ -99,6 +100,7 @@ class _HomeShellState extends State<HomeShell>
   final _visited = <_Tab>{_Tab.today};
 
   late final AnimationController _swap;
+  FocusGateHabitWatcher? _focusGateWatcher;
   final _compact = ValueNotifier(false);
   Timer? _nextDay;
   DateTime? _leftAt;
@@ -121,6 +123,7 @@ class _HomeShellState extends State<HomeShell>
     final focus = context.read<FocusController>();
     final habits = context.read<HabitsController>();
     final todos = context.read<TodosController>();
+    _focusGateWatcher = FocusGateHabitWatcher(habits: habits)..start();
     focus.onRoundSaved = (session) async {
       unawaited(creditFocusTodo(todos, focus.todoId, session));
       final day = session.countedOn;
@@ -188,6 +191,7 @@ class _HomeShellState extends State<HomeShell>
   @override
   void dispose() {
     _nextDay?.cancel();
+    _focusGateWatcher?.dispose();
     AutoSync.stop();
     _swap.dispose();
     _compact.dispose();

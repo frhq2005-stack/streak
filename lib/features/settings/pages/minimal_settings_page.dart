@@ -18,6 +18,7 @@ import 'package:streak/features/settings/font_actions.dart';
 import 'package:streak/features/settings/pages/about_page.dart';
 import 'package:streak/features/settings/pages/app_style_page.dart';
 import 'package:streak/features/settings/pages/archived_habits_page.dart';
+import 'package:streak/features/integrations/pages/integrations_page.dart';
 import 'package:streak/features/settings/settings_actions.dart';
 import 'package:streak/features/settings/widgets/support_thanks.dart';
 import 'package:streak/features/settings/state/settings_controller.dart';
@@ -920,6 +921,12 @@ class _DataPage extends StatelessWidget {
               title: context.l10n.archived_habits,
               subtitle: context.l10n.archived_habits_sub,
               onTap: () => AppNavigator.push(const ArchivedHabitsPage()),
+            ),
+            SoftRow(
+              icon: LucideIcons.link,
+              title: context.l10n.integrations,
+              subtitle: context.l10n.integrations_sub,
+              onTap: () => AppNavigator.push(const IntegrationsPage()),
             ),
             SoftRow(
               icon: LucideIcons.eraser,

@@ -22,6 +22,7 @@ import 'package:streak/features/habits/state/categories_controller.dart';
 import 'package:streak/features/habits/state/habits_controller.dart';
 import 'package:streak/features/room/state/room_controller.dart';
 import 'package:streak/features/habits/state/notes_controller.dart';
+import 'package:streak/features/integrations/state/integrations_controller.dart';
 import 'package:streak/features/todos/state/todo_tags_controller.dart';
 import 'package:streak/features/todos/state/todos_controller.dart';
 import 'package:streak/services/notification_service.dart';
@@ -88,6 +89,7 @@ class SettingsActions {
       context.read<TodosController>().reload();
       context.read<TodoTagsController>().reload();
       context.read<CategoriesController>().reload();
+      context.read<IntegrationsController>().reload();
       AppSnackbar.success(context, context.l10n.habits_imported);
     } else {
       AppSnackbar.error(context, error);
@@ -366,6 +368,8 @@ class SettingsActions {
 
     await context.read<HabitsController>().clearProgress();
     if (!context.mounted) return;
+    await context.read<IntegrationsController>().clearProgress();
+    if (!context.mounted) return;
     context.read<NotesController>().reload();
     context.read<FocusController>().reload();
     if (!context.mounted) return;
@@ -394,6 +398,8 @@ class SettingsActions {
     await BackupService.safetyCopy();
     await NotificationService().cancelAll();
     await LocalStore.wipeEverything();
+    if (!context.mounted) return;
+    await context.read<IntegrationsController>().clear();
     if (!context.mounted) return;
     await context.read<HabitsController>().reload();
     if (!context.mounted) return;

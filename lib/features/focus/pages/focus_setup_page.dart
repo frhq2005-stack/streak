@@ -13,6 +13,7 @@ import 'package:streak/core/widgets/entrance.dart';
 import 'package:streak/core/widgets/number_keypad_dialog.dart';
 import 'package:streak/core/widgets/sheet_type.dart';
 import 'package:streak/features/focus/pages/focus_history_page.dart';
+import 'package:streak/features/focus/pages/focus_gate_page.dart';
 import 'package:streak/features/focus/pages/focus_page.dart';
 import 'package:streak/features/focus/pages/focus_stats_page.dart';
 import 'package:streak/features/focus/state/focus_controller.dart';
@@ -443,6 +444,26 @@ class _FocusSetupPageState extends State<FocusSetupPage> with ShortcutHost {
                             selected: _label,
                             onChanged: (value) =>
                                 setState(() => _label = value),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Entrance(
+                        index: 5,
+                        delay: _entrance,
+                        child: Card(
+                          margin: EdgeInsets.zero,
+                          child: ListTile(
+                            leading: const Icon(LucideIcons.shield, size: 20),
+                            title: Text(context.l10n.focus_gate),
+                            subtitle: Text(context.l10n.focus_gate_sub),
+                            trailing: const Icon(
+                              LucideIcons.chevronRight,
+                              size: 18,
+                            ),
+                            onTap: () => AppNavigator.push(
+                              FocusGatePage(habitId: _habitId),
+                            ),
                           ),
                         ),
                       ),
